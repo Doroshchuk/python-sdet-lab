@@ -11,6 +11,7 @@ from framework.factories.user_registration_data_factory import (
     UserRegistrationDataFactory,
 )
 from framework.models.user_registration_data import UserRegistrationData
+from framework.utils.api import parse_json_response
 
 
 @pytest.fixture
@@ -40,7 +41,7 @@ def registered_user(
     register_user_cleanup(user_payload.email, user_payload.password)
     create_response = user_api_client.create_account(user_payload)
     assert create_response.ok, create_response.text()
-    create_result = MessageResponse.model_validate(create_response.json())
+    create_result = MessageResponse.model_validate(parse_json_response(create_response))
     assert create_result.response_code == 201
     return user_registration_data
 
@@ -53,7 +54,7 @@ def register_user_cleanup(
         def cleanup() -> None:
             get_response = user_api_client.get_account(email)
             assert get_response.ok, get_response.text()
-            get_result = BaseResponse.model_validate(get_response.json())
+            get_result = BaseResponse.model_validate(parse_json_response(get_response))
             if get_result.response_code == 404:
                 return
 
@@ -62,7 +63,9 @@ def register_user_cleanup(
             )
             delete_response = user_api_client.delete_account(email, password)
             assert delete_response.ok, delete_response.text()
-            delete_result = BaseResponse.model_validate(delete_response.json())
+            delete_result = BaseResponse.model_validate(
+                parse_json_response(delete_response)
+            )
             assert delete_result.response_code == 200, (
                 f"Account cleanup failed for {email}: {delete_response.text()}"
             )
