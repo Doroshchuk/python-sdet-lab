@@ -11,6 +11,12 @@ permissions:
   contents: read
 
 jobs:
+  run-unit-tests:
+    uses: ./.github/workflows/reusable_tests.yml
+    with:
+      pytest_args: "tests/unit"
+      artifact_name: "unit-tests"
+      
   run-api-tests:
     uses: ./.github/workflows/reusable_tests.yml
     with:

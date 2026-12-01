@@ -8,6 +8,7 @@ from framework.api.models.responses import BaseResponse
 from framework.models.user_registration_data import UserRegistrationData
 from framework.pages.home_page import HomePage
 from framework.pages.signup_and_login_page import SignupAndLoginPage
+from framework.utils.api import parse_json_response
 
 
 # Test Case 1
@@ -56,7 +57,7 @@ def test_delete_account_successfully(
 
     get_response = user_api_client.get_account(registered_user.email)
     assert get_response.ok, get_response.text()
-    get_result = BaseResponse.model_validate(get_response.json())
+    get_result = BaseResponse.model_validate(parse_json_response(get_response))
     assert get_result.response_code == 404, (
         f"Account shouldn`t longer exist {get_result.text()}"
     )

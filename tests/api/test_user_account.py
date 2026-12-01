@@ -13,6 +13,7 @@ from framework.api.models.responses import (
     UserDetails,
 )
 from framework.models.user_registration_data import UserRegistrationData
+from framework.utils.api import parse_json_response
 
 
 @pytest.mark.smoke
@@ -27,14 +28,15 @@ def test_user_account_creation(
 
     create_response = user_api_client.create_account(user_payload)
     assert create_response.ok, create_response.text()
-    create_result = MessageResponse.model_validate(create_response.json())
+
+    create_result = MessageResponse.model_validate(parse_json_response(create_response))
 
     assert create_result.response_code == 201
     assert create_result.message == "User created!"
 
     get_response = user_api_client.get_account(user_payload.email)
     assert get_response.ok, get_response.text()
-    get_result = UserAccountResponse.model_validate(get_response.json())
+    get_result = UserAccountResponse.model_validate(parse_json_response(get_response))
 
     assert get_result.response_code == 200
     actual_user = UserDetails.model_validate(get_result.user.model_dump())
