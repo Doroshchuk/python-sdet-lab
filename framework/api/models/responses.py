@@ -1,3 +1,6 @@
+from enum import StrEnum
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -11,6 +14,37 @@ class BaseResponse(BaseApiModel):
 
 class MessageResponse(BaseResponse):
     message: str
+
+
+class UserTypeEnum(StrEnum):
+    WOMEN = "Women"
+    MEN = "Men"
+    KIDS = "Kids"
+
+
+class UserType(BaseApiModel):
+    user_type: UserTypeEnum = Field(alias="usertype")
+
+
+class ProductCategory(BaseApiModel):
+    user_type: UserType = Field(alias="usertype")
+    category: str
+
+
+class Product(BaseApiModel):
+    id: int = Field(gt=0)
+    name: str
+    price: str
+    brand: str
+    category: ProductCategory
+
+
+class ProductsResponse(BaseResponse):
+    products: list[Product]
+
+
+class ProductsReadinessResponse(BaseResponse):
+    products: list[Any]
 
 
 class UserDetails(BaseApiModel):

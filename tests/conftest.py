@@ -3,6 +3,7 @@ from collections.abc import Callable
 import pytest
 from playwright.sync_api import APIRequestContext, Playwright
 
+from framework.api.clients.product_client import ProductApiClient
 from framework.api.clients.user_client import UserApiClient
 from framework.api.mappers.user_mapper import map_user_registration_data_to_payload
 from framework.api.models.responses import BaseResponse, MessageResponse
@@ -24,6 +25,11 @@ def api_request_context(playwright: Playwright) -> APIRequestContext:
 @pytest.fixture
 def user_api_client(api_request_context: APIRequestContext) -> UserApiClient:
     return UserApiClient(api_request_context)
+
+
+@pytest.fixture
+def product_api_client(api_request_context: APIRequestContext) -> ProductApiClient:
+    return ProductApiClient(api_request_context)
 
 
 @pytest.fixture
