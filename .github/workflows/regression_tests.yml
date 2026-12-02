@@ -12,12 +12,14 @@ jobs:
   run-api-regression-tests:
     uses: ./.github/workflows/reusable_tests.yml
     with:
+      readiness_args: "tests/readiness/test_api_readiness.py"
       pytest_args: "tests/api"
       artifact_name: "api-regression"
 
   run-ui-regression-tests:
     uses: ./.github/workflows/reusable_tests.yml
     with:
+      readiness_args: "tests/readiness/test_ui_readiness.py"
       pytest_args: "tests/ui"
       install_browser: true
       artifact_name: "ui-regression"

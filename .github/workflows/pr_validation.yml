@@ -20,12 +20,14 @@ jobs:
   run-api-tests:
     uses: ./.github/workflows/reusable_tests.yml
     with:
+      readiness_args: "tests/readiness/test_api_readiness.py"
       pytest_args: "tests/api"
       artifact_name: "api-validation"
 
   run-ui-smoke-tests:
     uses: ./.github/workflows/reusable_tests.yml
     with:
+      readiness_args: "tests/readiness/test_ui_readiness.py"
       pytest_args: "tests/ui -m smoke"
       install_browser: true
       artifact_name: "ui-smoke"

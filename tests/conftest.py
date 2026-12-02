@@ -1,8 +1,12 @@
+import re
 from collections.abc import Callable
+from pathlib import Path
 
+import allure
 import pytest
-from playwright.sync_api import APIRequestContext, Playwright
+from playwright.sync_api import APIRequestContext, Page, Playwright
 
+from framework.api.clients.product_client import ProductApiClient
 from framework.api.clients.user_client import UserApiClient
 from framework.api.mappers.user_mapper import map_user_registration_data_to_payload
 from framework.api.models.responses import BaseResponse, MessageResponse
@@ -24,6 +28,11 @@ def api_request_context(playwright: Playwright) -> APIRequestContext:
 @pytest.fixture
 def user_api_client(api_request_context: APIRequestContext) -> UserApiClient:
     return UserApiClient(api_request_context)
+
+
+@pytest.fixture
+def product_api_client(api_request_context: APIRequestContext) -> ProductApiClient:
+    return ProductApiClient(api_request_context)
 
 
 @pytest.fixture
@@ -73,3 +82,43 @@ def register_user_cleanup(
         request.addfinalizer(cleanup)
 
     return register
+
+
+@pytest.fixture
+def block_ad_request(page: Page) -> None:
+    """Block third-party ad requests that may cause flaky UI tests."""
+    page.route("**/*doubleclick.net/**", lambda route: route.abort())
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item, call) -> None:
+    outcome = yield
+    report: pytest.TestReport = outcome.get_result()
+    setattr(item, f"rep_{report.when}", report)
+
+
+# A regular expression to match the file names of the screenshots taken on test failures
+SCREENSHOT_NAME_PATTERN = re.compile(r"^test-failed-\d+\.png$")
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_teardown(item, nextitem):
+    yield
+
+    report: pytest.TestReport | None = getattr(item, "rep_call", None)
+
+    if report is None or not report.failed:
+        return
+
+    artifacts_dir = item.funcargs.get("output_path")
+    if not artifacts_dir:
+        return
+
+    artifacts_dir_path = Path(artifacts_dir)
+    for file in artifacts_dir_path.iterdir():
+        if file.is_file() and SCREENSHOT_NAME_PATTERN.match(file.name):
+            allure.attach.file(
+                str(file),
+                name="Failure screenshot",
+                attachment_type=allure.attachment_type.PNG,
+            )

@@ -21,7 +21,7 @@ def test_user_account_creation(
     user_registration_data: UserRegistrationData,
     user_api_client: UserApiClient,
     register_user_cleanup: Callable[[str, str], None],
-):
+) -> None:
     user_payload = map_user_registration_data_to_payload(user_registration_data)
     expected_user = map_user_registration_data_to_user_details(user_registration_data)
     register_user_cleanup(user_payload.email, user_payload.password)

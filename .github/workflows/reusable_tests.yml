@@ -8,6 +8,12 @@ on:
         required: true
         type: string
 
+      readiness_args:
+        description: "Determines which readiness checks apply"
+        required: false
+        default: ""
+        type: string
+
       install_browser:
         description: "Controls Chromium installation"
         type: boolean
@@ -50,17 +56,23 @@ jobs:
         # Restricting it to 'chromium' keeps CI builds fast
         run: python -m playwright install --with-deps chromium
 
+      - name: Run Readiness Checks
+        if: ${{ inputs.readiness_args }}
+        env:
+          READINESS_ARGS: ${{ inputs.readiness_args }}
+        run: python -m pytest $READINESS_ARGS --junitxml=reports/junit/readiness_results.xml
+
       - name: Run Tests
         env:
           PYTEST_ARGS: ${{ inputs.pytest_args }}
         run: python -m pytest $PYTEST_ARGS --junitxml=reports/junit/results.xml
 
-      - name: Upload JUnit test report
+      - name: Upload JUnit test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.artifact_name }}-junit
-          path: reports/junit/results.xml
+          path: reports/junit/
           if-no-files-found: warn
           retention-days: 7
 
