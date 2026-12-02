@@ -10,9 +10,13 @@ class BasePage:
         self.page = page
         self.header = Header(self.page)
 
-    def open(self, path: str = "") -> None:
+    def open(self, 
+        path: str = "",
+        *,
+        timeout: float | None = None
+    ) -> None:
         url = build_url(BASE_URL, path)
-        response = self.page.goto(url)
+        response = self.page.goto(url, timeout=timeout)
 
         assert response is not None, (
             f"No navigation response received for {url}"
