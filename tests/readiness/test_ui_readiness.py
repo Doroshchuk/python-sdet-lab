@@ -1,4 +1,3 @@
-
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -12,4 +11,3 @@ def test_ui_readiness(page: Page) -> None:
     expect(home_page.header.signup_login_link).to_be_visible(
         timeout=5_000
     )
-    pytest.fail("Simulated readiness failure")

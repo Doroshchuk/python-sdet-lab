@@ -1,4 +1,3 @@
-import pytest
 from framework.api.clients.product_client import ProductApiClient
 from framework.api.models.responses import ProductsReadinessResponse
 from framework.utils.api import parse_json_response
@@ -17,4 +16,3 @@ def test_api_readiness(product_api_client: ProductApiClient) -> None:
         f"Unexpected application response code: "
         f"{get_result.response_code}"
     )
-    pytest.fail("Simulated readiness failure")
