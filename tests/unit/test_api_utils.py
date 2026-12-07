@@ -10,10 +10,7 @@ from framework.utils.api import parse_json_response
 def test_parse_valid_json_response():
     # Arrange
     mock_response = Mock(spec=APIResponse)
-    expected_json = {
-        "responseCode": 201,
-        "message": "User created!"
-    }
+    expected_json = {"responseCode": 201, "message": "User created!"}
     mock_response.json.return_value = expected_json
 
     # Act
@@ -25,7 +22,7 @@ def test_parse_valid_json_response():
 
 
 def test_parse_invalid_json_response():
-    #Arrange
+    # Arrange
     mock_response = Mock(spec=APIResponse)
     mock_response.status = 200
     mock_response.headers = {"content-type": "text/html"}
@@ -39,10 +36,10 @@ def test_parse_invalid_json_response():
         "Body length: 0 bytes"
     )
 
-    #Act
+    # Act
     with pytest.raises(ValueError) as exc_info:
         parse_json_response(mock_response)
 
-    #Arrange
+    # Arrange
     assert exc_info.value.__cause__ is original_error
     assert str(exc_info.value) == expected_message
