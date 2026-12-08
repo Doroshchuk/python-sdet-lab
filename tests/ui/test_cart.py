@@ -7,6 +7,7 @@ from framework.config.settings import BASE_URL
 from framework.pages.home_page import HomePage
 from framework.pages.products_page import ProductsPage
 from framework.utils.common import build_url
+import math
 
 
 # Test Case 12
