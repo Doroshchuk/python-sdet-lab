@@ -8,7 +8,4 @@ class ProductApiClient:
         self.api_request_context = api_request_context
 
     def get_products(self, timeout: float | None = None) -> APIResponse:
-        return self.api_request_context.get(
-            url=self.GET_PRODUCTS_PATH,
-            timeout=timeout
-        )
+        return self.api_request_context.get(url=self.GET_PRODUCTS_PATH, timeout=timeout)
