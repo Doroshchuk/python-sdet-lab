@@ -13,8 +13,4 @@ class ProductApiClient(BaseApiClient):
 
     def get_products(self, timeout: float | None = None) -> APIResponse:
         logger.info("Getting products")
-        return self._request(
-            HTTPMethod.GET, 
-            self.GET_PRODUCTS_PATH, 
-            timeout=timeout
-        )
+        return self._request(HTTPMethod.GET, self.GET_PRODUCTS_PATH, timeout=timeout)
