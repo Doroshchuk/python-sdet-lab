@@ -1,8 +1,9 @@
 from http import HTTPMethod
+import logging
 from typing import Any
 from playwright.sync_api import APIRequestContext, APIResponse
 import pytest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from framework.api.clients.base_api_client import BaseApiClient
 
@@ -59,3 +60,25 @@ def test_request_forwards_arguments(
     )
 
     assert actual_response is mock_response
+
+
+def test_request_logs_response_metadata(
+    base_api_client: BaseApiClient,
+    caplog: pytest.LogCaptureFixture
+) -> None:
+    path = "/api/test"
+    method = HTTPMethod.GET
+
+    with caplog.at_level(
+        logging.DEBUG,
+        logger="framework.api.clients.base_api_client"
+    ):
+        with patch(
+            "framework.api.clients.base_api_client.time.perf_counter",
+            side_effect = [10.0, 10.25]
+        ):
+            base_api_client._request(method, path)
+
+    assert f"{method.value} {path}" in caplog.messages
+    assert f"{method.value} {path} -> HTTP 200, duration 250.00 ms" in caplog.messages
+    
