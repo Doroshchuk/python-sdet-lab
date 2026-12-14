@@ -4,6 +4,7 @@ from typing import Any
 from playwright.sync_api import APIRequestContext, APIResponse
 import pytest
 from unittest.mock import Mock, patch
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
 from framework.api.clients.base_api_client import BaseApiClient
 
@@ -81,4 +82,31 @@ def test_request_logs_response_metadata(
 
     assert f"{method.value} {path}" in caplog.messages
     assert f"{method.value} {path} -> HTTP 200, duration 250.00 ms" in caplog.messages
+
+
+def test_request_propagates_exception_and_logs_duration(
+    mock_request_context: Mock,
+    base_api_client: BaseApiClient,
+    caplog: pytest.LogCaptureFixture
+) -> None:
+    path = "/api/test"
+    method = HTTPMethod.GET
+    timeout_error = PlaywrightTimeoutError("Request timed out")
+    mock_request_context.fetch.side_effect = timeout_error
+
+    with caplog.at_level(
+        logging.DEBUG,
+        logger="framework.api.clients.base_api_client"
+    ):
+        with patch(
+            "framework.api.clients.base_api_client.time.perf_counter",
+            side_effect = [10.0, 11.00]
+        ):
+            with pytest.raises(PlaywrightTimeoutError) as exc_info:
+                base_api_client._request(method, path)
+    
+    assert exc_info.value is timeout_error
+    assert f"{method.value} {path}" in caplog.messages
+    assert f"{method.value} {path} request failed after 1000.00 ms" in caplog.messages
+    
     
