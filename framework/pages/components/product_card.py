@@ -1,9 +1,12 @@
+import logging
 from dataclasses import dataclass
 
 from playwright.sync_api import Locator, Page
 
 from framework.pages.components.cart_modal import CartModal
 from framework.pages.product_details_page import ProductDetailsPage
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -34,10 +37,12 @@ class ProductCard:
         self.image.wait_for_function("(img) => img.complete && img.naturalHeight > 0")
 
     def add_to_cart(self) -> CartModal:
+        logger.info("Adding product to cart")
         self.card.hover()
         self.overlay_add_to_cart_button.click()
         return CartModal(self.page)
 
     def view_product(self) -> ProductDetailsPage:
+        logger.debug("Opening product details page")
         self.view_product_link.click()
         return ProductDetailsPage(self.page)

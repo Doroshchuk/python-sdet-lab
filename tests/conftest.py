@@ -1,3 +1,4 @@
+import logging
 import re
 from collections.abc import Callable
 from pathlib import Path
@@ -17,11 +18,15 @@ from framework.factories.user_registration_data_factory import (
 from framework.models.user_registration_data import UserRegistrationData
 from framework.utils.api import parse_json_response
 
+logger = logging.getLogger(__name__)
+
 
 @pytest.fixture
 def api_request_context(playwright: Playwright) -> APIRequestContext:
+    logger.debug("Creating API request context")
     context = playwright.request.new_context(base_url=BASE_URL)
     yield context
+    logger.debug("Disposing API request context")
     context.dispose()
 
 
@@ -46,6 +51,7 @@ def registered_user(
     user_registration_data: UserRegistrationData,
     register_user_cleanup: Callable[[str, str], None],
 ) -> UserRegistrationData:
+    logger.info("Preparing test account")
     user_payload = map_user_registration_data_to_payload(user_registration_data)
     register_user_cleanup(user_payload.email, user_payload.password)
     create_response = user_api_client.create_account(user_payload)
@@ -61,10 +67,12 @@ def register_user_cleanup(
 ) -> Callable[[str, str], None]:
     def register(email: str, password: str) -> None:
         def cleanup() -> None:
+            logger.info("User cleanup started")
             get_response = user_api_client.get_account(email)
             assert get_response.ok, get_response.text()
             get_result = BaseResponse.model_validate(parse_json_response(get_response))
             if get_result.response_code == 404:
+                logger.debug("Account already absent; skipping deletion")
                 return
 
             assert get_result.response_code == 200, (
@@ -78,8 +86,10 @@ def register_user_cleanup(
             assert delete_result.response_code == 200, (
                 f"Account cleanup failed for {email}: {delete_response.text()}"
             )
+            logger.info("User cleanup completed")
 
         request.addfinalizer(cleanup)
+        logger.debug("Registered test account cleanup")
 
     return register
 
@@ -87,6 +97,7 @@ def register_user_cleanup(
 @pytest.fixture
 def block_ad_request(page: Page) -> None:
     """Block third-party ad requests that may cause flaky UI tests."""
+    logger.debug("Blocking third-party ad requests")
     page.route("**/*doubleclick.net/**", lambda route: route.abort())
 
 
@@ -117,6 +128,7 @@ def pytest_runtest_teardown(item, nextitem):
     artifacts_dir_path = Path(artifacts_dir)
     for file in artifacts_dir_path.iterdir():
         if file.is_file() and SCREENSHOT_NAME_PATTERN.match(file.name):
+            logger.debug("Attaching failure screenshot: %s", file.name)
             allure.attach.file(
                 str(file),
                 name="Failure screenshot",

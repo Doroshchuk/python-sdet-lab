@@ -1,6 +1,10 @@
+import logging
+
 from playwright.sync_api import Page
 
 from framework.pages.cart_page import CartPage
+
+logger = logging.getLogger(__name__)
 
 
 class CartModal:
@@ -13,8 +17,10 @@ class CartModal:
         self.view_cart_link = self.container.get_by_role("link", name="View Cart")
 
     def continue_shopping(self) -> None:
+        logger.debug("Continuing shopping")
         self.continue_shopping_button.click()
 
     def view_cart(self) -> CartPage:
+        logger.debug("Opening cart from cart modal")
         self.view_cart_link.click()
         return CartPage(self.page)

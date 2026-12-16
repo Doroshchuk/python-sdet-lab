@@ -1,7 +1,11 @@
+import logging
+
 from playwright.sync_api import Page
 
 from framework.pages.base_page import BasePage
 from framework.pages.signup_page import SignupPage
+
+logger = logging.getLogger(__name__)
 
 
 class SignupAndLoginPage(BasePage):
@@ -32,11 +36,13 @@ class SignupAndLoginPage(BasePage):
         super().open(self.PATH)
 
     def login(self, email: str, password: str) -> None:
+        logger.info("Logging in as %s", email)
         self.login_email_input.fill(email)
         self.login_password_input.fill(password)
         self.login_button.click()
 
     def signup(self, name: str, email: str) -> SignupPage:
+        logger.info("Starting account registration for %s", email)
         self.signup_name_input.fill(name)
         self.signup_email_input.fill(email)
         self.signup_button.click()

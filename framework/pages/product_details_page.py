@@ -1,7 +1,11 @@
+import logging
+
 from playwright.sync_api import Page
 
 from framework.pages.base_page import BasePage
 from framework.pages.components.cart_modal import CartModal
+
+logger = logging.getLogger(__name__)
 
 
 class ProductDetailsPage(BasePage):
@@ -21,8 +25,10 @@ class ProductDetailsPage(BasePage):
         self.image.wait_for_function("(img) => img.complete && img.naturalHeight > 0")
 
     def set_quantity(self, quantity: int) -> None:
+        logger.info("Setting product quantity to %d", quantity)
         self.quantity_input.fill(str(quantity))
 
     def add_to_cart(self) -> CartModal:
+        logger.info("Adding product to cart")
         self.add_to_cart_button.click()
         return CartModal(self.page)

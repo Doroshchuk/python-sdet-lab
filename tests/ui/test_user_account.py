@@ -30,7 +30,7 @@ def test_register_successfully(
 
     expect(account_created_page.title).to_be_visible()
 
-    account_created_page.proceed()
+    account_created_page.continue_to_home_page()
 
     expect(home_page.header.logged_in_as_link).to_be_visible()
     expect(home_page.header.logged_in_as_link).to_have_text(

@@ -1,4 +1,5 @@
 import calendar
+import logging
 from datetime import date
 
 from playwright.sync_api import Page
@@ -6,6 +7,8 @@ from playwright.sync_api import Page
 from framework.models.user_registration_data import Salutation, UserRegistrationData
 from framework.pages.account_created_page import AccountCreatedPage
 from framework.pages.base_page import BasePage
+
+logger = logging.getLogger(__name__)
 
 
 class SignupPage(BasePage):
@@ -58,6 +61,8 @@ class SignupPage(BasePage):
         self.dob_year_selector.select_option(str(dob.year))
 
     def create_account(self, user_data: UserRegistrationData) -> AccountCreatedPage:
+        logger.info("Filling account registration form")
+
         # Account Information
         self.select_salutation(user_data.salutation)
         self.password_input.fill(user_data.password)
@@ -77,5 +82,6 @@ class SignupPage(BasePage):
         self.zipcode_input.fill(user_data.zipcode)
         self.mobile_number_input.fill(user_data.mobile_number)
 
+        logger.info("Submitting account registration form")
         self.create_account_button.click()
         return AccountCreatedPage(self.page)

@@ -26,7 +26,7 @@ class BaseApiClient:
         start_time = time.perf_counter()
         try:
             response = self.api_request_context.fetch(
-                method=method.value, url=path, params=params, form=form, timeout=timeout
+                path, method=method.value, params=params, form=form, timeout=timeout
             )
             return response
         finally:
