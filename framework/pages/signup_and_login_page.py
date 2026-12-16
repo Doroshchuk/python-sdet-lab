@@ -36,7 +36,7 @@ class SignupAndLoginPage(BasePage):
         super().open(self.PATH)
 
     def login(self, email: str, password: str) -> None:
-        logger.info("Logging in as %s", email)
+        logger.info("Attempting login with email: %r", email)
         self.login_email_input.fill(email)
         self.login_password_input.fill(password)
         self.login_button.click()
